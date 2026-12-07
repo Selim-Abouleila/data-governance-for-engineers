@@ -1,0 +1,108 @@
+CTP5 final delivery checks
+Run date: 2026-12-07 (Europe/Paris)
+Working directory: CTP5
+datacontract-cli: 1.2.10
+Expected: lint and history exit 0; cents batch exits 1 because both amount rules fail.
+Output uses UTF-8; trailing spaces removed.
+
+$ .\.venv\Scripts\datacontract.exe lint contracts/payments.yaml
+┌────────┬────────────────────────────────────────────┬───────┬─────────┐
+│ Result │ Check                                      │ Field │ Details │
+├────────┼────────────────────────────────────────────┼───────┼─────────┤
+│ passed │ Data contract is valid against ODCS v3.2.0 │       │         │
+└────────┴────────────────────────────────────────────┴───────┴─────────┘
+🟢 Data contract is valid. Ran 1 checks. Took 0.008091 seconds.
+
+Exit code: 0
+
+$ .\.venv\Scripts\datacontract.exe test --server history contracts/payments.yaml
+Testing contracts/payments.yaml
+Server: history (type=local, format=csv, path=../shopfast-kit/data/payments.csv)
+┌────────┬─────────────────────────────────────────────────────────────────────────────────────────┬──────────────┬─────────┐
+│ Result │ Check                                                                                   │ Field        │ Details │
+├────────┼─────────────────────────────────────────────────────────────────────────────────────────┼──────────────┼─────────┤
+│ passed │ Check that model payments has row_count > 100                                           │              │         │
+│ passed │ Check that field 'amount' is present                                                    │ amount       │         │
+│ passed │ Check that field amount has no missing values                                           │ amount       │         │
+│ passed │ Count payments with an amount at or below zero or above 2000 euros. There must be none. │ amount       │         │
+│ passed │ The average payment must stay between 50 and 500 euros to help catch a change to cents. │ amount       │         │
+│ passed │ Check that field 'card_last4' is present                                                │ card_last4   │         │
+│ passed │ Check that field 'currency' is present                                                  │ currency     │         │
+│ passed │ Check that field currency has no missing values                                         │ currency     │         │
+│ passed │ Check that field currency has invalid_count = 0                                         │ currency     │         │
+│ passed │ Check that field 'method' is present                                                    │ method       │         │
+│ passed │ Check that field method has no missing values                                           │ method       │         │
+│ passed │ Check that field method has invalid_count = 0                                           │ method       │         │
+│ passed │ Check that field 'order_id' is present                                                  │ order_id     │         │
+│ passed │ Check that field order_id has no missing values                                         │ order_id     │         │
+│ passed │ Check that field 'payment_date' is present                                              │ payment_date │         │
+│ passed │ Check that field payment_date has no missing values                                     │ payment_date │         │
+│ passed │ Check that field 'payment_id' is present                                                │ payment_id   │         │
+│ passed │ Check that field payment_id has no missing values                                       │ payment_id   │         │
+│ passed │ Check that unique field payment_id has no duplicate values                              │ payment_id   │         │
+│ passed │ Check that field 'status' is present                                                    │ status       │         │
+│ passed │ Check that field status has no missing values                                           │ status       │         │
+│ passed │ Check that field status has invalid_count = 0                                           │ status       │         │
+└────────┴─────────────────────────────────────────────────────────────────────────────────────────┴──────────────┴─────────┘
+🟢 Data contract is valid. Ran 22 checks. Took 1.832075 seconds.
+
+Exit code: 0
+
+$ .\.venv\Scripts\datacontract.exe test --server batch_2 contracts/payments.yaml
+Testing contracts/payments.yaml
+Server: batch_2 (type=local, format=csv, path=payments_batch_2.csv)
+┌────────┬────────────────────────────────────────────────────────────────────────────────┬──────────────┬────────────────────────────────────────────────────┐
+│ Result │ Check                                                                          │ Field        │ Details                                            │
+├────────┼────────────────────────────────────────────────────────────────────────────────┼──────────────┼────────────────────────────────────────────────────┤
+│ failed │ Count payments with an amount at or below zero or above 2000 euros. There must │ amount       │ Actual custom_sql(amount) was 587, expected = 0    │
+│        │ be none.                                                                       │              │                                                    │
+│ failed │ The average payment must stay between 50 and 500 euros to help catch a change  │ amount       │ Actual custom_sql(amount) was 18922.693333333333,  │
+│        │ to cents.                                                                      │              │ expected between 50 and 500                        │
+│ passed │ Check that model payments has row_count > 100                                  │              │                                                    │
+│ passed │ Check that field 'amount' is present                                           │ amount       │                                                    │
+│ passed │ Check that field amount has no missing values                                  │ amount       │                                                    │
+│ passed │ Check that field 'card_last4' is present                                       │ card_last4   │                                                    │
+│ passed │ Check that field 'currency' is present                                         │ currency     │                                                    │
+│ passed │ Check that field currency has no missing values                                │ currency     │                                                    │
+│ passed │ Check that field currency has invalid_count = 0                                │ currency     │                                                    │
+│ passed │ Check that field 'method' is present                                           │ method       │                                                    │
+│ passed │ Check that field method has no missing values                                  │ method       │                                                    │
+│ passed │ Check that field method has invalid_count = 0                                  │ method       │                                                    │
+│ passed │ Check that field 'order_id' is present                                         │ order_id     │                                                    │
+│ passed │ Check that field order_id has no missing values                                │ order_id     │                                                    │
+│ passed │ Check that field 'payment_date' is present                                     │ payment_date │                                                    │
+│ passed │ Check that field payment_date has no missing values                            │ payment_date │                                                    │
+│ passed │ Check that field 'payment_id' is present                                       │ payment_id   │                                                    │
+│ passed │ Check that field payment_id has no missing values                              │ payment_id   │                                                    │
+│ passed │ Check that unique field payment_id has no duplicate values                     │ payment_id   │                                                    │
+│ passed │ Check that field 'status' is present                                           │ status       │                                                    │
+│ passed │ Check that field status has no missing values                                  │ status       │                                                    │
+│ passed │ Check that field status has invalid_count = 0                                  │ status       │                                                    │
+└────────┴────────────────────────────────────────────────────────────────────────────────┴──────────────┴────────────────────────────────────────────────────┘
+🔴 Data contract is invalid, found the following errors:
+1) amount Count payments with an amount at or below zero or above 2000 euros. There must be none.: Actual custom_sql(amount) was 587, expected = 0
+2) amount The average payment must stay between 50 and 500 euros to help catch a change to cents.: Actual custom_sql(amount) was 18922.693333333333, expected
+between 50 and 500
+See https://cli.datacontract.com/reference/local for local connection, authentication, and type mapping options.
+
+Exit code: 1
+
+DELIVERABLE CONTENT CHECKS
+Required files: all 5 present.
+
+Reply: PASS - exactly 5 lines, versions and proposed migration dates included.
+
+Policy: PASS - one-page PDF, 5 principles, 4 standards, 5 RACI activities; one accountable role per activity.
+Policy approval and response targets remain clearly labelled proposals. PDF layout was visually checked in Step 4 and is unchanged.
+
+KPIs: PASS - 7 rows, all 14 percentages match independent Decimal calculations, and RAG uses full precision.
+Every W48 RED KPI has an action, owner and proposed date. W48 counts: {'GREEN': 3, 'AMBER': 1, 'RED': 3}
+
+Maturity: PASS - 7 dimensions, 14 scores within 1-5, evidence in every row, original rubric retained.
+Maturity date limit: retrospective classroom assessment; starting scores are assumptions and end scores include later lab work.
+Privacy/lifecycle evidence partly comes from local untracked CTP4 files; this is disclosed in the CSV and maturity_evidence.md.
+
+Local Markdown file links: PASS - no missing file targets.
+Starter preservation: PASS - original material unchanged; the original maturity rubric is saved separately as a template.
+
+FINAL DELIVERABLE CHECKS: PASSED (with the stated maturity date/evidence limits).

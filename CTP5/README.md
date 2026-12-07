@@ -2,7 +2,19 @@
 
 In this CTP, I use a data contract to check the payments files. A data contract is a list of rules that the data must follow.
 
-Steps 1 to 5 were done on 7 December 2026.
+Steps 1 to 6 were done on 7 December 2026.
+
+## Final deliverables
+
+| Required item | File |
+| --- | --- |
+| Payments contract | [contracts/payments.yaml](contracts/payments.yaml) |
+| Five-line reply with versions and dates | [reply_to_payments_team.md](reply_to_payments_team.md) |
+| One-page data quality policy | [data_quality_policy.md](data_quality_policy.md), with a [one-page PDF](output/pdf/data_quality_policy.pdf) |
+| Seven KPIs with targets, owners and actions | [governance_kpis.csv](governance_kpis.csv) |
+| Maturity scores with evidence | [maturity_assessment.csv](maturity_assessment.csv) and [evidence notes](maturity_evidence.md) |
+
+The final check output is in [final_checks.txt](final_checks.txt). The policy, KPI assignments and migration dates are proposals for the exercise. The maturity file clearly states its date assumptions.
 
 ## Step 1 - Try the starter file
 
@@ -273,6 +285,28 @@ These are planned actions, not completed fixes. I added action, owner and date c
 
 I checked all 14 percentages against the source counts, the RAG boundaries and the zero-denominator case. W48 has 3 GREEN, 1 AMBER and 3 RED KPIs.
 
-## Still to do
+## Step 6 - Fill in the maturity assessment
 
-One main step remains: fill in the maturity assessment. After that, I will do a final check of the deliverables.
+I completed [maturity_assessment.csv](maturity_assessment.csv) for the seven areas in the template. The scale goes from 1, Initial, to 5, Optimised.
+
+| Area | 18 November start estimate | 2 December end checkpoint |
+| --- | --- | --- |
+| Ownership and roles | 2 | 3 |
+| Data quality | 2 | 3 |
+| Metadata and catalog | 2 | 3 |
+| Privacy and security | 2 | 3 |
+| Data lifecycle | 1 | 3 |
+| Contracts and change | 1 | 3 |
+| Metrics and reporting | 2 | 3 |
+
+These are retrospective classroom scores recorded on 7 December. The starting scores are assumptions, and the end scores include later lab work. I cannot prove the exact state on both requested dates. The [evidence notes](maturity_evidence.md) explain the files used and these limits. The same warning is included in every CSV row.
+
+Level 3 means the rules, roles and documents are defined. Level 4 would need proof that controls such as alerts, CI checks and purge jobs run regularly. I did not give level 4 just because there is an example script.
+
+The privacy and lifecycle scores also use local CTP4 files. Those files were not part of this CTP5 commit; the evidence notes identify them and describe what I checked.
+
+## Final check
+
+All five requested deliverables are present. I reran the contract checks and checked the reply length, policy page count, KPI calculations, RED actions and maturity rows. The exact results are saved in [final_checks.txt](final_checks.txt).
+
+There is no unfinished CTP5 deliverable in this plan. The optional live GitHub CI demo and six-week chart were not part of the required submission. We can return to the learning questions later.
