@@ -1,0 +1,68 @@
+CTP5 - Step 1: unchanged starter baseline
+Run date: 2026-12-07 (Europe/Paris)
+Working directory: CTP5
+Python: 3.11.2
+datacontract-cli: 1.2.10
+duckdb: 1.5.6
+ibis-framework: 12.0.0
+Starter SHA256: 8d901a80ff4908a535518efca2eeeac82f73e65ed79ab19846ad7d634064d984
+All 10 supplied starter files were checked byte-for-byte against the ZIP: unchanged.
+Environment for output capture: PYTHONUTF8=1, PYTHONIOENCODING=utf-8, NO_COLOR=1, TERM=dumb, COLUMNS=140.
+
+$ .\.venv\Scripts\datacontract.exe --version
+1.2.10
+
+Exit code: 0
+
+$ .\.venv\Scripts\python.exe -m pip check
+No broken requirements found.
+
+Exit code: 0
+
+$ .\.venv\Scripts\datacontract.exe lint payments_contract_starter.yaml
+┌────────┬────────────────────────────────────────────┬───────┬─────────┐
+│ Result │ Check                                      │ Field │ Details │
+├────────┼────────────────────────────────────────────┼───────┼─────────┤
+│ passed │ Data contract is valid against ODCS v3.2.0 │       │         │
+└────────┴────────────────────────────────────────────┴───────┴─────────┘
+🟢 Data contract is valid. Ran 1 checks. Took 0.02466 seconds.
+
+Exit code: 0
+
+$ .\.venv\Scripts\datacontract.exe test --server batch_2 payments_contract_starter.yaml
+Testing payments_contract_starter.yaml
+Server: batch_2 (type=local, format=csv, path=payments_batch_2.csv)
+┌────────┬────────────────────────────────────────────────────────────┬──────────────┬─────────┐
+│ Result │ Check                                                      │ Field        │ Details │
+├────────┼────────────────────────────────────────────────────────────┼──────────────┼─────────┤
+│ passed │ Check that model payments has row_count > 100              │              │         │
+│ passed │ Check that field 'order_id' is present                     │ order_id     │         │
+│ passed │ Check that field order_id has no missing values            │ order_id     │         │
+│ passed │ Check that field 'payment_date' is present                 │ payment_date │         │
+│ passed │ Check that field payment_date has no missing values        │ payment_date │         │
+│ passed │ Check that field 'payment_id' is present                   │ payment_id   │         │
+│ passed │ Check that field payment_id has no missing values          │ payment_id   │         │
+│ passed │ Check that unique field payment_id has no duplicate values │ payment_id   │         │
+└────────┴────────────────────────────────────────────────────────────┴──────────────┴─────────┘
+🟢 Data contract is valid. Ran 8 checks. Took 3.394746 seconds.
+
+Exit code: 0
+
+$ .\.venv\Scripts\datacontract.exe test --server history payments_contract_starter.yaml
+Testing payments_contract_starter.yaml
+Server: history (type=local, format=csv, path=../shopfast-kit/data/payments.csv)
+┌────────┬────────────────────────────────────────────────────────────┬──────────────┬─────────┐
+│ Result │ Check                                                      │ Field        │ Details │
+├────────┼────────────────────────────────────────────────────────────┼──────────────┼─────────┤
+│ passed │ Check that model payments has row_count > 100              │              │         │
+│ passed │ Check that field 'order_id' is present                     │ order_id     │         │
+│ passed │ Check that field order_id has no missing values            │ order_id     │         │
+│ passed │ Check that field 'payment_date' is present                 │ payment_date │         │
+│ passed │ Check that field payment_date has no missing values        │ payment_date │         │
+│ passed │ Check that field 'payment_id' is present                   │ payment_id   │         │
+│ passed │ Check that field payment_id has no missing values          │ payment_id   │         │
+│ passed │ Check that unique field payment_id has no duplicate values │ payment_id   │         │
+└────────┴────────────────────────────────────────────────────────────┴──────────────┴─────────┘
+🟢 Data contract is valid. Ran 8 checks. Took 1.474775 seconds.
+
+Exit code: 0

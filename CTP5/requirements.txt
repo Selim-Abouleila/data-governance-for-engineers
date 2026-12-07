@@ -1,0 +1,2 @@
+# Same CLI version as the course CI example.
+datacontract-cli[duckdb]==1.2.10
