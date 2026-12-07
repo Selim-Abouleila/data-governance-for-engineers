@@ -1,0 +1,92 @@
+CTP5 - Step 2: completed payments contract
+Run date: 2026-12-07 (Europe/Paris)
+Working directory: CTP5
+Python: 3.11.2
+datacontract-cli: 1.2.10
+duckdb: 1.5.6
+ibis-framework: 12.0.0
+Contract SHA256: 1380839349f91787febd923b4705df85dd62aa80e94f955816650098bc75a5ed
+Expected results: lint passes, history passes, batch_2 fails the two amount rules.
+Environment for output capture: PYTHONUTF8=1, PYTHONIOENCODING=utf-8, NO_COLOR=1, TERM=dumb, COLUMNS=160.
+
+$ .\.venv\Scripts\datacontract.exe lint contracts/payments.yaml
+┌────────┬────────────────────────────────────────────┬───────┬─────────┐
+│ Result │ Check                                      │ Field │ Details │
+├────────┼────────────────────────────────────────────┼───────┼─────────┤
+│ passed │ Data contract is valid against ODCS v3.2.0 │       │         │
+└────────┴────────────────────────────────────────────┴───────┴─────────┘
+🟢 Data contract is valid. Ran 1 checks. Took 0.01 seconds.
+
+Exit code: 0
+
+$ .\.venv\Scripts\datacontract.exe test --server history contracts/payments.yaml
+Testing contracts/payments.yaml
+Server: history (type=local, format=csv, path=../shopfast-kit/data/payments.csv)
+┌────────┬─────────────────────────────────────────────────────────────────────────────────────────┬──────────────┬─────────┐
+│ Result │ Check                                                                                   │ Field        │ Details │
+├────────┼─────────────────────────────────────────────────────────────────────────────────────────┼──────────────┼─────────┤
+│ passed │ Check that model payments has row_count > 100                                           │              │         │
+│ passed │ Check that field 'amount' is present                                                    │ amount       │         │
+│ passed │ Check that field amount has no missing values                                           │ amount       │         │
+│ passed │ Count payments with an amount at or below zero or above 2000 euros. There must be none. │ amount       │         │
+│ passed │ The average payment must stay between 50 and 500 euros to help catch a change to cents. │ amount       │         │
+│ passed │ Check that field 'card_last4' is present                                                │ card_last4   │         │
+│ passed │ Check that field 'currency' is present                                                  │ currency     │         │
+│ passed │ Check that field currency has no missing values                                         │ currency     │         │
+│ passed │ Check that field currency has invalid_count = 0                                         │ currency     │         │
+│ passed │ Check that field 'method' is present                                                    │ method       │         │
+│ passed │ Check that field method has no missing values                                           │ method       │         │
+│ passed │ Check that field method has invalid_count = 0                                           │ method       │         │
+│ passed │ Check that field 'order_id' is present                                                  │ order_id     │         │
+│ passed │ Check that field order_id has no missing values                                         │ order_id     │         │
+│ passed │ Check that field 'payment_date' is present                                              │ payment_date │         │
+│ passed │ Check that field payment_date has no missing values                                     │ payment_date │         │
+│ passed │ Check that field 'payment_id' is present                                                │ payment_id   │         │
+│ passed │ Check that field payment_id has no missing values                                       │ payment_id   │         │
+│ passed │ Check that unique field payment_id has no duplicate values                              │ payment_id   │         │
+│ passed │ Check that field 'status' is present                                                    │ status       │         │
+│ passed │ Check that field status has no missing values                                           │ status       │         │
+│ passed │ Check that field status has invalid_count = 0                                           │ status       │         │
+└────────┴─────────────────────────────────────────────────────────────────────────────────────────┴──────────────┴─────────┘
+🟢 Data contract is valid. Ran 22 checks. Took 2.254524 seconds.
+
+Exit code: 0
+
+$ .\.venv\Scripts\datacontract.exe test --server batch_2 contracts/payments.yaml
+Testing contracts/payments.yaml
+Server: batch_2 (type=local, format=csv, path=payments_batch_2.csv)
+┌────────┬────────────────────────────────────────────────────────────────────────────────┬──────────────┬────────────────────────────────────────────────────┐
+│ Result │ Check                                                                          │ Field        │ Details                                            │
+├────────┼────────────────────────────────────────────────────────────────────────────────┼──────────────┼────────────────────────────────────────────────────┤
+│ failed │ Count payments with an amount at or below zero or above 2000 euros. There must │ amount       │ Actual custom_sql(amount) was 587, expected = 0    │
+│        │ be none.                                                                       │              │                                                    │
+│ failed │ The average payment must stay between 50 and 500 euros to help catch a change  │ amount       │ Actual custom_sql(amount) was 18922.693333333333,  │
+│        │ to cents.                                                                      │              │ expected between 50 and 500                        │
+│ passed │ Check that model payments has row_count > 100                                  │              │                                                    │
+│ passed │ Check that field 'amount' is present                                           │ amount       │                                                    │
+│ passed │ Check that field amount has no missing values                                  │ amount       │                                                    │
+│ passed │ Check that field 'card_last4' is present                                       │ card_last4   │                                                    │
+│ passed │ Check that field 'currency' is present                                         │ currency     │                                                    │
+│ passed │ Check that field currency has no missing values                                │ currency     │                                                    │
+│ passed │ Check that field currency has invalid_count = 0                                │ currency     │                                                    │
+│ passed │ Check that field 'method' is present                                           │ method       │                                                    │
+│ passed │ Check that field method has no missing values                                  │ method       │                                                    │
+│ passed │ Check that field method has invalid_count = 0                                  │ method       │                                                    │
+│ passed │ Check that field 'order_id' is present                                         │ order_id     │                                                    │
+│ passed │ Check that field order_id has no missing values                                │ order_id     │                                                    │
+│ passed │ Check that field 'payment_date' is present                                     │ payment_date │                                                    │
+│ passed │ Check that field payment_date has no missing values                            │ payment_date │                                                    │
+│ passed │ Check that field 'payment_id' is present                                       │ payment_id   │                                                    │
+│ passed │ Check that field payment_id has no missing values                              │ payment_id   │                                                    │
+│ passed │ Check that unique field payment_id has no duplicate values                     │ payment_id   │                                                    │
+│ passed │ Check that field 'status' is present                                           │ status       │                                                    │
+│ passed │ Check that field status has no missing values                                  │ status       │                                                    │
+│ passed │ Check that field status has invalid_count = 0                                  │ status       │                                                    │
+└────────┴────────────────────────────────────────────────────────────────────────────────┴──────────────┴────────────────────────────────────────────────────┘
+🔴 Data contract is invalid, found the following errors:
+1) amount Count payments with an amount at or below zero or above 2000 euros. There must be none.: Actual custom_sql(amount) was 587, expected = 0
+2) amount The average payment must stay between 50 and 500 euros to help catch a change to cents.: Actual custom_sql(amount) was 18922.693333333333, expected
+between 50 and 500
+See https://cli.datacontract.com/reference/local for local connection, authentication, and type mapping options.
+
+Exit code: 1
