@@ -1,14 +1,16 @@
-# CTP5 - Data contracts and governance
+# CTP5
 
-## Step 1 - Run the starter contract
+In this CTP, I use a data contract to check the payments files. A data contract is a list of rules that the data must follow.
 
-Completed on 7 December 2026.
+Steps 1 and 2 were done on 7 December 2026.
 
-The goal was to run the starter before adding any new rules. All 10 supplied files were copied from the CTP5 ZIP and checked against the originals. They were unchanged at this step.
+## Step 1 - Try the starter file
+
+I copied the 10 files from the ZIP into this folder. I kept them as they were so I could first see what the starter contract checked.
 
 ### Setup
 
-Run these commands in PowerShell from the repository folder:
+I used Data Contract CLI version `1.2.10`. These are the setup commands, starting from the main project folder in PowerShell:
 
 ```powershell
 cd CTP5
@@ -19,11 +21,11 @@ $env:PYTHONIOENCODING = 'utf-8'
 .\.venv\Scripts\datacontract.exe --version
 ```
 
-The CLI version is `1.2.10`, matching the course CI example. This run used Python `3.11.2`, DuckDB `1.5.6` and ibis `12.0.0`. The local environment is ignored by Git. The UTF-8 settings let Windows save the CLI symbols correctly.
+The `.venv` folder holds the Python tools. It is not uploaded to GitHub. The UTF-8 settings help Windows save the symbols in the output correctly.
 
-### Commands and results
+### Run the checks
 
-Run these from `CTP5`, because the CSV paths in the contract are relative to the working directory:
+Run the commands from inside `CTP5` so the tool can find the CSV files.
 
 ```powershell
 .\.venv\Scripts\datacontract.exe lint payments_contract_starter.yaml
@@ -31,50 +33,43 @@ Run these from `CTP5`, because the CSV paths in the contract are relative to the
 .\.venv\Scripts\datacontract.exe test --server history payments_contract_starter.yaml
 ```
 
-| Command | Result | Checks passed | Exit code |
+`lint` checks that the contract follows the required format. `test` checks the data using the rules in the contract.
+
+| Check | Result |
+| --- | --- |
+| Lint | Passed |
+| Bad cents file (`batch_2`) | All 8 checks passed |
+| Old payments file (`history`) | All 8 checks passed |
+
+The starter only checked that three columns existed and had no empty values: `payment_id`, `order_id` and `payment_date`. It also checked that payment IDs were unique and that the file had more than 100 rows.
+
+The bad file passed because there was no rule checking the amounts yet. Writing "amounts are in euros" in a description does not create a check.
+
+The full output is in [step1_results.txt](step1_results.txt). I kept the starter file so I can compare it with Step 2.
+
+## Step 2 - Add the missing rules
+
+I made [contracts/payments.yaml](contracts/payments.yaml). Its version is `1.0.0` and its status is `active`.
+
+### Add five fields
+
+| Field | Type in the contract | Can the value be empty? | What it means |
 | --- | --- | --- | --- |
-| Lint the starter | Passed | 1 | 0 |
-| Test `batch_2` | Passed | 8 | 0 |
-| Test `history` | Passed | 8 | 0 |
+| `method` | string (text) | No | `card`, `paypal`, `apple_pay` or `bank_transfer` |
+| `amount` | number | No | Amount in euros. For example, `12.50` means EUR 12.50 |
+| `currency` | string (text) | No | Only `EUR` is allowed |
+| `card_last4` | string (text) | Yes | The last four card digits, when available |
+| `status` | string (text) | No | `captured` or `refunded` |
 
-The package check also reported `No broken requirements found.` The full command output is saved in [step1_results.txt](step1_results.txt).
+`invalidValues` counts values that are not in the allowed list. `mustBe: 0` means there must be zero bad values. For example, one `klarna` payment would give a count of `1` and fail.
 
-### What this shows
+`required: true` means a value cannot be empty. For `card_last4`, I used `required: false`, so it can be empty. The column still has to exist in the file.
 
-Lint checks whether the contract follows the ODCS format. The data test checks the selected CSV against the rules in the contract.
+I used text for `card_last4` so a value like `0042` can keep its zeros. I marked it as `confidential` and added the `pii` tag because it is sensitive data. These labels do not hide the value or control who can see it.
 
-Each data test reported these eight checks:
+### Check the amounts
 
-- Three fields are present: `payment_id`, `order_id` and `payment_date`.
-- Those three fields have no missing values.
-- `payment_id` has no duplicate values.
-- The table has more than 100 rows.
-
-The bad batch still passed. The starter says that amounts are in euros, but it does not yet have an executable amount rule. A passing test only tells us that the checks which ran passed. It does not prove that every value is correct.
-
-The original starter and Step 1 output are kept so we can compare the baseline with the completed contract below.
-
-## Step 2 - Complete and check the payments contract
-
-Completed on 7 December 2026.
-
-The completed contract is [contracts/payments.yaml](contracts/payments.yaml). It has version `1.0.0` and status `active`. It uses the course rules and keeps the original ownership, delivery information and CSV paths.
-
-### Five fields added
-
-| Field | Logical type | Can its value be empty? | Meaning and rule |
-| --- | --- | --- | --- |
-| `method` | string | No | `card`, `paypal`, `apple_pay` or `bank_transfer` |
-| `amount` | number | No | Amount in euros; for example, `12.50` means EUR 12.50 |
-| `currency` | string | No | Only `EUR` |
-| `card_last4` | string | Yes | Last four card digits, when available; classified `confidential` and tagged `pii` |
-| `status` | string | No | `captured` or `refunded` |
-
-For `method`, `currency` and `status`, `invalidValues` counts values outside the allowed list. `mustBe: 0` means there must be zero invalid values. `required: true` separately checks that values are not missing.
-
-`card_last4` is text because digits such as `0042` should keep their leading zeros. It can be empty, but the CSV column must still exist. Its classification and tag describe its sensitivity; they do not mask the data or restrict access by themselves.
-
-### Two amount rules
+I added two rules from the course example. Both rules must pass.
 
 The first rule counts amounts that are zero, negative or above EUR 2,000:
 
@@ -82,21 +77,23 @@ The first rule counts amounts that are zero, negative or above EUR 2,000:
 SELECT COUNT(*) FROM payments WHERE amount <= 0 OR amount > 2000
 ```
 
-The result must be `0`. One bad payment is enough to fail this rule, even if the average looks normal.
+The count must be `0`. Even if the average is EUR 120, one payment of EUR 2,500 makes this rule fail.
 
-The second rule checks the average across the file:
+The second rule checks the average of all amounts in the file:
 
 ```sql
 SELECT AVG(amount) FROM payments
 ```
 
-The result must be between EUR 50 and EUR 500, including the limits. This can catch a shift across the whole file even when individual payments stay below EUR 2,000. These thresholds come from the supplied course example. The historical data supports them: its largest amount is EUR 1,400.79 and its average is about EUR 235.92.
+The average must be between EUR 50 and EUR 500. Exactly 50 or 500 is also allowed. If every payment is EUR 1,000, the first rule passes but the average rule fails.
 
-These are checks for this exercise, not universal limits for every business. They catch the supplied cents batch; they do not prove that every amount is correct or enforce exactly two decimal places. The CLI output also does not report separate type checks for these CSV fields.
+The old payments file fits these limits. Its biggest payment is EUR 1,400.79 and its average is about EUR 235.92.
 
-### Commands and results
+These rules catch the cents problem in this exercise. They do not prove that every amount is right. They also do not check the number of decimal places. The output does not show separate checks for the column types.
 
-From `CTP5`, with the same environment as Step 1:
+### Run the checks again
+
+Run these commands from `CTP5`:
 
 ```powershell
 .\.venv\Scripts\datacontract.exe lint contracts/payments.yaml
@@ -106,10 +103,16 @@ From `CTP5`, with the same environment as Step 1:
 
 | Check | Result | Exit code |
 | --- | --- | --- |
-| Lint | 1 check passed | 0 |
-| History: 4,902 rows | All 22 checks passed | 0 |
-| Batch 2: 600 rows | 20 checks passed; both amount rules failed | 1 |
+| Lint | Passed | 0 |
+| Old payments file: 4,902 rows | All 22 checks passed | 0 |
+| Bad cents file: 600 rows | 20 checks passed and both amount rules failed | 1 |
 
-The bad batch has 587 amounts above 2,000 and an average of 18,922.69. Its failure is the expected result: the new rules now detect the problem that passed in Step 1. The full command output is saved in [step2_results.txt](step2_results.txt).
+Exit code `0` means the checks passed. Exit code `1` here means a check failed.
 
-Steps 1 and 2 are complete. Breaking-change comparisons, the policy, KPIs and maturity assessment are still to do. The workflow inside `ci_example` is an example, not an active GitHub workflow; setting `status: active` does not automatically run the checks on future deliveries.
+The bad file has 587 amounts above 2,000. Its average is 18,922.69. It should fail, and now it does. The full output is in [step2_results.txt](step2_results.txt).
+
+## Still to do
+
+I still need to compare contract changes, write the data quality policy, calculate the KPIs and fill in the maturity assessment.
+
+The GitHub workflow in `ci_example` is only an example for now. Marking the contract as `active` does not make the checks run automatically.
