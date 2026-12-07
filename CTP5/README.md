@@ -2,7 +2,7 @@
 
 In this CTP, I use a data contract to check the payments files. A data contract is a list of rules that the data must follow.
 
-Steps 1 to 4 were done on 7 December 2026.
+Steps 1 to 5 were done on 7 December 2026.
 
 ## Step 1 - Try the starter file
 
@@ -217,6 +217,62 @@ I also wrote [incident_severity.md](incident_severity.md). CTP2 had High, Medium
 
 The payment limits and daily delivery deadline come from the current CTP5 contract. Some older CTP2 payment limits were different. I propose measuring latency from source export to receipt; the contract does not define those measurement points. The CSV checks we ran do not prove that deliveries arrive on time.
 
+## Step 5 - Calculate the governance KPIs
+
+I filled in [governance_kpis.csv](governance_kpis.csv) using the supplied [weekly snapshots](governance_metrics_snapshots.csv). I kept the original template and snapshots unchanged.
+
+A KPI is a number that helps us see how we are doing. A target is the result we want to reach. For these KPIs, I divide the number that meets the rule by the total, then multiply by 100.
+
+For example, 6 of 8 open access grants were reviewed in W48:
+
+```text
+6 / 8 * 100 = 75%
+```
+
+### Results
+
+| KPI | W43 | W48 | Target | W48 status |
+| --- | --- | --- | --- | --- |
+| Ownership coverage | 28.57% | 100.00% | 95% | GREEN |
+| Documentation coverage | 12.90% | 87.10% | 95% | AMBER |
+| PII protection | 0.00% | 100.00% | 100% | GREEN |
+| Quality test pass rate | 75.00% | 86.36% | 100% | RED |
+| Timeliness | 60.00% | 80.00% | 100% | RED |
+| Access review | 14.29% | 75.00% | 100% | RED |
+| DSAR on time | 0.00% | 100.00% | 100% | GREEN |
+
+The CSV includes a definition and a formula for each KPI. Its `status_RAG` column means the status for W48, the latest supplied week. W43 is the earlier comparison.
+
+### What the colours mean
+
+- **GREEN:** the value meets or beats the target.
+- **AMBER:** the value is below the target, but no more than 10 percentage points below it.
+- **RED:** the value is more than 10 percentage points below the target.
+
+For a 95% target, GREEN starts at 95%, AMBER starts at 85%, and anything below 85% is RED. For a 100% target, AMBER starts at 90%. I choose the status using the full value before rounding the displayed percentage to two decimals.
+
+### Definitions and targets
+
+Documentation coverage means documented columns: `27 / 31 * 100 = 87.10%` in W48. Four columns still need documentation. Model descriptions are a separate measure in the source file.
+
+The test pass rate means passing checks, not correct records. The supplied W48 snapshot has 19 passing checks out of 22. These historical snapshot numbers are separate from the contract tests we ran in Step 2.
+
+DSAR means data subject access request. Here, I use the supplied count closed within 30 days divided by the count received. This assumes the two counts refer to the same group of requests; the summary file does not prove that. The result is a classroom measure, not proof of legal compliance. If no requests were received, the rate would be `N/A`, not 0% or 100%. W43 and W48 both have one request, so their rates can be calculated.
+
+I kept the template's 95% ownership target and chose 95% for column documentation. I chose 100% for the other five KPIs. These targets, KPI owner assignments and action dates are proposals for the exercise, with a review date of 14 December 2026. A programme target does not change the policy: every covered reporting table still needs an owner, and failed data still needs to be handled properly.
+
+### Actions for the RED KPIs
+
+| KPI | Proposed action | Proposed owner | Due date |
+| --- | --- | --- | --- |
+| Quality test pass rate | Investigate the 3 failing tests, fix the causes and rerun them | Karim Benali (Data Steward) | 14 December 2026 |
+| Timeliness | Find why 1 of 5 gold loads was late, fix the cause and check the next week of deliveries | Data Platform Team (Custodian) | 14 December 2026 |
+| Access review | Review the 2 outstanding grants, record the decisions and remove unapproved access | Data Platform Team (Custodian) | 14 December 2026 |
+
+These are planned actions, not completed fixes. I added action, owner and date columns to the CSV. They are filled for W48 RED rows and left empty for the other rows.
+
+I checked all 14 percentages against the source counts, the RAG boundaries and the zero-denominator case. W48 has 3 GREEN, 1 AMBER and 3 RED KPIs.
+
 ## Still to do
 
-I still need to calculate the KPIs and fill in the maturity assessment.
+One main step remains: fill in the maturity assessment. After that, I will do a final check of the deliverables.
