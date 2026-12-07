@@ -2,7 +2,7 @@
 
 In this CTP, I use a data contract to check the payments files. A data contract is a list of rules that the data must follow.
 
-Steps 1, 2 and 3 were done on 7 December 2026.
+Steps 1 to 4 were done on 7 December 2026.
 
 ## Step 1 - Try the starter file
 
@@ -188,6 +188,35 @@ My five-line reply is in [reply_to_payments_team.md](reply_to_payments_team.md).
 
 The reply gives proposed dates for adding the new field, moving the reports and removing the old field in version `2.0.0`. The teams still need to agree to those dates. This is a written exercise reply; it has not been sent to anyone.
 
+## Step 4 - Write the data quality policy
+
+I wrote [data_quality_policy.md](data_quality_policy.md) in simple English. It covers the payments feed, the gold reporting tables and the inputs they use. Gold means the tables prepared for business reports.
+
+A [PDF copy](output/pdf/data_quality_policy.pdf) is also included. I checked that it fits on one A4 page and that the text and tables are readable.
+
+This is a draft for the exercise. The Data Council has not approved it. The Owner and response times in it are proposals.
+
+There are three different things to understand:
+
+| Term | Simple meaning | Example |
+| --- | --- | --- |
+| Policy | What we expect and why | Data used in reports must meet agreed quality rules |
+| Standard | The exact rule we can measure | Payment IDs must be 100% unique |
+| Procedure | How we do the work | Run the payment checks and save the output |
+
+The policy has five principles, four quality standards and a RACI table with five activities. RACI explains who does the work and who has final responsibility.
+
+- The **Owner** has final responsibility for a data problem and approves release when checks pass or a valid Council exception covers the remaining failures.
+- The **Steward** understands the data and helps find the cause.
+- The **Custodian** runs the checks and fixes technical problems.
+- The **Data Council** approves the policy and any allowed temporary exceptions.
+
+For example, if the cents batch fails, we hold it, alert the responsible people, fix it and rerun the checks. We do not put it into reports just because someone needs the report quickly.
+
+I also wrote [incident_severity.md](incident_severity.md). CTP2 had High, Medium and Low labels, but no response-time table or quality RACI table was in this checkout. I kept those labels and proposed response targets of 1 hour, 1 working day and 5 working days. These are times to start dealing with the issue, not promises that every issue will be fixed by then.
+
+The payment limits and daily delivery deadline come from the current CTP5 contract. Some older CTP2 payment limits were different. I propose measuring latency from source export to receipt; the contract does not define those measurement points. The CSV checks we ran do not prove that deliveries arrive on time.
+
 ## Still to do
 
-I still need to write the data quality policy, calculate the KPIs and fill in the maturity assessment.
+I still need to calculate the KPIs and fill in the maturity assessment.
