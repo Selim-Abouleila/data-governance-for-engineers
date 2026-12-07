@@ -2,7 +2,7 @@
 
 In this CTP, I use a data contract to check the payments files. A data contract is a list of rules that the data must follow.
 
-Steps 1 and 2 were done on 7 December 2026.
+Steps 1, 2 and 3 were done on 7 December 2026.
 
 ## Step 1 - Try the starter file
 
@@ -111,8 +111,83 @@ Exit code `0` means the checks passed. Exit code `1` here means a check failed.
 
 The bad file has 587 amounts above 2,000. Its average is 18,922.69. It should fail, and now it does. The full output is in [step2_results.txt](step2_results.txt).
 
+## Step 3 - Check changes to the contract
+
+A breaking change is a change that can stop an existing report or program from working correctly.
+
+I compared my contract with the two files from the course. The current contract goes first in the command, then the proposed one. These commands run from `CTP5`:
+
+```powershell
+.\.venv\Scripts\datacontract.exe breaking contracts/payments.yaml payments_contract_v2_PROPOSED.yaml
+$LASTEXITCODE
+.\.venv\Scripts\datacontract.exe breaking contracts/payments.yaml payments_contract_v1_1_nonbreaking.yaml
+$LASTEXITCODE
+```
+
+`$LASTEXITCODE` shows the result of the command just before it.
+
+| Proposed file | What changes | Result |
+| --- | --- | --- |
+| `payments_contract_v2_PROPOSED.yaml` | Removes `amount` and adds `amount_cents` | Exit code 1: a breaking change was found |
+| `payments_contract_v1_1_nonbreaking.yaml` | Adds optional `payment_channel` | Exit code 0: no breaking error, but warnings need a review |
+
+### Why the cents change fails
+
+The tool reports an error because `amount` is removed. An old report that asks for `amount` would no longer find it.
+
+The new field also uses a different unit and type. For example, EUR 12.50 becomes 1250 cents. A report that reads 1250 as euros would show an amount 100 times too large. The old type is `number`; the new type is `integer`.
+
+I also found three problems by reading the proposed file:
+
+- Its filename says v2, but the version inside is still `1.1.0`. Removing the old field needs a major version such as `2.0.0` and an agreed plan.
+- The general description still says amounts are in euros.
+- Both SQL checks still use `amount`, even though that field was removed. Their limits are also still in euros.
+
+I kept this supplied file as it was because it is the proposal being reviewed.
+
+### Why the optional field passes
+
+The v1.1 file keeps `amount` in euros and adds `payment_channel` with `required: false`. Existing reports can keep using the old fields. This is a minor change, so version `1.1.0` fits.
+
+The tool prints two warning rows in its summary. They point to the changed amount SQL. My rule says `amount <= 0 OR amount > 2000`; the supplied rule says `amount > 2000 OR amount <= 0`. I checked them: they have the same meaning. The order of these two conditions does not change which amounts fail.
+
+This command checks changes between contracts. It does not test the CSV data. As seen in Step 2, an optional value can be empty, but the CSV tester still expects the column to exist.
+
+I also ran `changelog` to list the differences:
+
+```powershell
+.\.venv\Scripts\datacontract.exe changelog contracts/payments.yaml payments_contract_v2_PROPOSED.yaml
+.\.venv\Scripts\datacontract.exe changelog contracts/payments.yaml payments_contract_v1_1_nonbreaking.yaml
+```
+
+Both `changelog` commands finished with exit code 0. That only means they listed the changes successfully. The `breaking` command is the one used to check for breaking errors. The full output is in [step3_results.txt](step3_results.txt).
+
+### Read the example GitHub checks
+
+I reviewed [data-contracts.yml](ci_example/.github/workflows/data-contracts.yml). It has three steps in one job:
+
+1. `lint` checks the contract format.
+2. `test` checks the old payments data against the contract.
+3. `breaking` compares the contract from the branch being merged into with the proposed contract. For a pull request into `main`, it compares against `main`.
+
+The workflow is still an example. GitHub looks for workflows in `.github/workflows` at the main project folder, not inside `CTP5/ci_example`. See the [GitHub workflow guide](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax).
+
+To use it here later, the file filter would need `CTP5/contracts/**`, and the `git show` path would need `CTP5/contracts/payments.yaml`. The CLI commands would still use `contracts/payments.yaml`, run from `CTP5`. The job would also need to be a required check in the branch rules to block a merge when it fails. See the [branch protection guide](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches).
+
+### Who should approve the change?
+
+The example [CODEOWNERS](ci_example/CODEOWNERS) lists `@shopfast/payments-team` as the producer and `@shopfast/finance-data` as the main consumer. The course expects both sides to agree on a breaking change.
+
+The comment in that file says both must approve. However, GitHub accepts approval from either listed owner when code-owner review is required. Listing two teams alone does not force both to approve. The example would need real teams with access and a separate way to enforce approval from each team. See [GitHub's CODEOWNERS guide](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners).
+
+This CODEOWNERS file is also only an example. GitHub reads it from `.github`, `docs` or the main project folder. I have not enabled these example files or changed the branch rules.
+
+### My reply to the payments team
+
+My five-line reply is in [reply_to_payments_team.md](reply_to_payments_team.md). It proposes keeping `amount` in euros while adding optional `amount_cents`. Both fields stay available while the reports are updated.
+
+The reply gives proposed dates for adding the new field, moving the reports and removing the old field in version `2.0.0`. The teams still need to agree to those dates. This is a written exercise reply; it has not been sent to anyone.
+
 ## Still to do
 
-I still need to compare contract changes, write the data quality policy, calculate the KPIs and fill in the maturity assessment.
-
-The GitHub workflow in `ci_example` is only an example for now. Marking the contract as `active` does not make the checks run automatically.
+I still need to write the data quality policy, calculate the KPIs and fill in the maturity assessment.
