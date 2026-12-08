@@ -14,7 +14,3 @@ These represent the CTPs of student **SELIM ABOULEILA** for the Data Governance 
 - [`CTP4/`](./CTP4) — **CTP 4**: Privacy, Security & Access Control — data classification matrix, Presidio PII scanning & redaction, PostgreSQL RBAC/masking/RLS (`ALL TESTS PASS`), salted HMAC & `k`-anonymity, GDPR Art. 17 erasure of customer 10423 with audit log, RoPA, and data retention policy. See [`CTP4/README.md`](./CTP4/README.md).
 - [`CTP5/`](./CTP5) — **CTP 5**: Data Contracts, Policies, KPIs & Maturity — payments data contract (`contracts/payments.yaml` with Data Contract CLI), breaking vs. non-breaking schema evolution, incident severity & reply, data quality policy, 7 governance KPIs, and maturity assessment. See [`CTP5/README.md`](./CTP5/README.md).
 - [`shopfast-kit/`](./shopfast-kit) — Raw CSV files, Docker Compose setup for PostgreSQL, and `check_setup.py`.
-
-## Which governance guard was missing at ShopFast?
-
-> ShopFast had no automated data contract or quality gate checking payment amount ranges and averages (min/max, mean, median) before loading new files, so changing amounts from euros to cents (100x bigger) passed basic schema checks.
