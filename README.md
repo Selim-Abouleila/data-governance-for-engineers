@@ -12,6 +12,7 @@ These represent the CTPs of student **SELIM ABOULEILA** for the Data Governance 
   - [`gx_payments.py`](./CTP2/gx_payments.py) — replay of the "cents" bug (`payments.csv` passes, `payments_batch_2.csv` fails).
 - [`CTP3/`](./CTP3) — **CTP 3**: dbt catalog with owners and PII classifications, 3 exposures, a payments impact note, a 5-term glossary and a 15-column data dictionary. See [`CTP3/README.md`](./CTP3/README.md) for the commands and governance check output.
 - [`CTP4/`](./CTP4) — **CTP 4**: Privacy, Security & Access Control — data classification matrix, Presidio PII scanning & redaction, PostgreSQL RBAC/masking/RLS (`ALL TESTS PASS`), salted HMAC & `k`-anonymity, GDPR Art. 17 erasure of customer 10423 with audit log, RoPA, and data retention policy. See [`CTP4/README.md`](./CTP4/README.md).
+- [`CTP5/`](./CTP5) — **CTP 5**: Data Contracts, Policies, KPIs & Maturity — payments data contract (`contracts/payments.yaml` with Data Contract CLI), breaking vs. non-breaking schema evolution, incident severity & reply, data quality policy, 7 governance KPIs, and maturity assessment. See [`CTP5/README.md`](./CTP5/README.md).
 - [`shopfast-kit/`](./shopfast-kit) — Raw CSV files, Docker Compose setup for PostgreSQL, and `check_setup.py`.
 
 ## Which governance guard was missing at ShopFast?
